@@ -28,12 +28,14 @@ def _decision(allowed=True):
 def test_receipt_requires_real_signer_and_allowed_gate_decision():
     with pytest.raises(AuthorizationReceiptError, match="signer is required"):
         issue_gate_authorization_receipt(
-            _decision(), task_id="task-1", actor_id="owner:device",
+            _decision(), task_id="task-1",
+            task_digest="blake3-512:" + ("a" * 128), actor_id="owner:device",
             scopes=("memory.read",), signer=None,
         )
     with pytest.raises(AuthorizationReceiptError, match="not ALLOW"):
         issue_gate_authorization_receipt(
-            _decision(False), task_id="task-1", actor_id="owner:device",
+            _decision(False), task_id="task-1",
+            task_digest="blake3-512:" + ("a" * 128), actor_id="owner:device",
             scopes=("memory.read",), signer=lambda payload: b"signature",
         )
 
@@ -85,7 +87,8 @@ def test_expired_gate_receipt_is_denied():
     with oqs.Signature("ML-DSA-87") as signer:
         public_key = signer.generate_keypair()
         receipt = issue_gate_authorization_receipt(
-            _decision(), task_id="task-expired", actor_id="owner:device",
+            _decision(), task_id="task-expired",
+            task_digest="blake3-512:" + ("a" * 128), actor_id="owner:device",
             scopes=("memory.read",), signer=signer.sign, now=now,
             lifetime_seconds=5,
         ).to_dict()

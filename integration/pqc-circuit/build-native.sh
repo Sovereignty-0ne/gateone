@@ -27,6 +27,7 @@ cmake -S "$ROOT/src/gateone/enclave/native" -B "$BUILD_ROOT/mlkem768" -DMLKEM_NA
 cmake --build "$BUILD_ROOT/mlkem768" --parallel
 cmake -S "$ROOT/src/gateone/enclave/native1024" -B "$BUILD_ROOT/mlkem1024" -DMLKEM_NATIVE_ROOT="$MLKEM"
 cmake --build "$BUILD_ROOT/mlkem1024" --parallel
+ctest --test-dir "$BUILD_ROOT/mlkem1024" --output-on-failure
 
 make -C "$MLDSA" lib
 make -C "$MLDSA" test

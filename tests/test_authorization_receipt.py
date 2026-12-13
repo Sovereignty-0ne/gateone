@@ -68,7 +68,9 @@ def test_signed_gate_receipt_verifies_and_rejects_tampering_or_wrong_audience():
         ) is False
         assert verify_gate_authorization_receipt(
             receipt, public_key_b64=public_key_b64,
-            expected_task_id="task-1", expected_audience="untrusted-client", now=now,
+            expected_task_id="task-1",
+            expected_task_digest="blake3-512:" + ("a" * 128),
+            expected_audience="untrusted-client", now=now,
         ) is False
         assert verify_gate_authorization_receipt(
             receipt, public_key_b64=public_key_b64,

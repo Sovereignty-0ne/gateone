@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import sqlite3
 from contextlib import closing
+from contextlib import closing
 
 from sia.production_trust import ProductionTrustStore
 
@@ -24,7 +25,7 @@ def test_owner_provisioning_uses_versioned_trust_tables(tmp_path):
     assert row == (1,)
 
     store.disable_actor("owner:test")
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db:
         row = db.execute(
             "SELECT enabled FROM actor_keys_v3 WHERE actor=?", ("owner:test",)
         ).fetchone()

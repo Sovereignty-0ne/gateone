@@ -41,8 +41,10 @@ endif()
 enable_testing()
 add_executable(gateone_mlkem1024_selftest mlkem1024_selftest.c)
 target_link_libraries(gateone_mlkem1024_selftest PRIVATE gateone_mlkem1024)
-target_compile_options(gateone_mlkem1024_selftest PRIVATE
-  -Wall -Wextra -Wpedantic -Werror
-  -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
-)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(gateone_mlkem1024_selftest PRIVATE
+    -Wall -Wextra -Wpedantic -Werror
+    -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+  )
+endif()
 add_test(NAME gateone_mlkem1024_roundtrip COMMAND gateone_mlkem1024_selftest)

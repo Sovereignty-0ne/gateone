@@ -10,13 +10,8 @@
 #include <string.h>
 
 #include "mlkem_native.h"
+#include "mlkem1024_ffi.h"
 
-#define GATEONE_MLKEM1024_PK_BYTES 1568U
-#define GATEONE_MLKEM1024_SK_BYTES 3168U
-#define GATEONE_MLKEM1024_CT_BYTES 1568U
-#define GATEONE_MLKEM1024_SS_BYTES 32U
-#define GATEONE_MLKEM1024_KEYPAIR_COINS_BYTES 64U
-#define GATEONE_MLKEM1024_ENC_COINS_BYTES 32U
 
 int gateone_mlkem1024_keypair(
     const uint8_t *coins, size_t coins_len,

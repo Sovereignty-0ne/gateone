@@ -46,6 +46,7 @@ def test_signed_gate_receipt_verifies_and_rejects_tampering_or_wrong_audience():
         receipt = issue_gate_authorization_receipt(
             _decision(),
             task_id="task-1",
+            task_digest="blake3-512:" + ("a" * 128),
             actor_id="owner:device",
             scopes=("memory.read",),
             signer=signer.sign,
@@ -55,13 +56,15 @@ def test_signed_gate_receipt_verifies_and_rejects_tampering_or_wrong_audience():
         public_key_b64 = base64.b64encode(public_key).decode("ascii")
         assert verify_gate_authorization_receipt(
             receipt, public_key_b64=public_key_b64,
-            expected_task_id="task-1", expected_audience="devassist420", now=now,
+            expected_task_id="task-1", expected_task_digest="blake3-512:" + ("a" * 128),
+            expected_audience="devassist420", now=now,
         ) is True
         tampered = dict(receipt)
         tampered["scopes"] = ["memory.write"]
         assert verify_gate_authorization_receipt(
             tampered, public_key_b64=public_key_b64,
-            expected_task_id="task-1", expected_audience="devassist420", now=now,
+            expected_task_id="task-1", expected_task_digest="blake3-512:" + ("a" * 128),
+            expected_audience="devassist420", now=now,
         ) is False
         assert verify_gate_authorization_receipt(
             receipt, public_key_b64=public_key_b64,
@@ -69,7 +72,8 @@ def test_signed_gate_receipt_verifies_and_rejects_tampering_or_wrong_audience():
         ) is False
         assert verify_gate_authorization_receipt(
             receipt, public_key_b64=public_key_b64,
-            expected_task_id="other-task", expected_audience="devassist420", now=now,
+            expected_task_id="other-task", expected_task_digest="blake3-512:" + ("a" * 128),
+            expected_audience="devassist420", now=now,
         ) is False
 
 
@@ -87,6 +91,7 @@ def test_expired_gate_receipt_is_denied():
             receipt,
             public_key_b64=base64.b64encode(public_key).decode("ascii"),
             expected_task_id="task-expired",
+            expected_task_digest="blake3-512:" + ("a" * 128),
             expected_audience="devassist420",
             now=now + timedelta(seconds=6),
         ) is False

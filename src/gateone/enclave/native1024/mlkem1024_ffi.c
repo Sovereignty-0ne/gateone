@@ -18,6 +18,7 @@ int gateone_mlkem1024_keypair(
     uint8_t *public_key, size_t public_key_len,
     uint8_t *secret_key, size_t secret_key_len)
 {
+    int rc;
     if (coins == NULL || public_key == NULL || secret_key == NULL ||
         coins_len != GATEONE_MLKEM1024_KEYPAIR_COINS_BYTES ||
         public_key_len != GATEONE_MLKEM1024_PK_BYTES ||
@@ -30,7 +31,12 @@ int gateone_mlkem1024_keypair(
     }
     memset(public_key, 0, public_key_len);
     memset(secret_key, 0, secret_key_len);
-    return gateone_mlkem1024_keypair_derand(public_key, secret_key, coins);
+    rc = gateone_mlkem1024_keypair_derand(public_key, secret_key, coins);
+    if (rc != 0) {
+        memset(public_key, 0, public_key_len);
+        memset(secret_key, 0, secret_key_len);
+    }
+    return rc;
 }
 
 int gateone_mlkem1024_encapsulate(
@@ -39,6 +45,7 @@ int gateone_mlkem1024_encapsulate(
     uint8_t *ciphertext, size_t ciphertext_len,
     uint8_t *shared_secret, size_t shared_secret_len)
 {
+    int rc;
     if (public_key == NULL || coins == NULL || ciphertext == NULL ||
         shared_secret == NULL ||
         public_key_len != GATEONE_MLKEM1024_PK_BYTES ||
@@ -53,7 +60,12 @@ int gateone_mlkem1024_encapsulate(
     }
     memset(ciphertext, 0, ciphertext_len);
     memset(shared_secret, 0, shared_secret_len);
-    return gateone_mlkem1024_enc_derand(ciphertext, shared_secret, public_key, coins);
+    rc = gateone_mlkem1024_enc_derand(ciphertext, shared_secret, public_key, coins);
+    if (rc != 0) {
+        memset(ciphertext, 0, ciphertext_len);
+        memset(shared_secret, 0, shared_secret_len);
+    }
+    return rc;
 }
 
 int gateone_mlkem1024_decapsulate(
@@ -61,6 +73,7 @@ int gateone_mlkem1024_decapsulate(
     const uint8_t *secret_key, size_t secret_key_len,
     uint8_t *shared_secret, size_t shared_secret_len)
 {
+    int rc;
     if (ciphertext == NULL || secret_key == NULL || shared_secret == NULL ||
         ciphertext_len != GATEONE_MLKEM1024_CT_BYTES ||
         secret_key_len != GATEONE_MLKEM1024_SK_BYTES ||
@@ -70,5 +83,8 @@ int gateone_mlkem1024_decapsulate(
         return -100;
     }
     memset(shared_secret, 0, shared_secret_len);
-    return gateone_mlkem1024_dec(shared_secret, ciphertext, secret_key);
+    rc = gateone_mlkem1024_dec(shared_secret, ciphertext, secret_key);
+    if (rc != 0)
+        memset(shared_secret, 0, shared_secret_len);
+    return rc;
 }

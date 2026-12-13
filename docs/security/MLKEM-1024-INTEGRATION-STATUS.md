@@ -21,9 +21,9 @@
 | Gate | State |
 |---|---|
 | Python profile constants and input validation tests | Added; CI pending |
-| Native C compilation | NOT_RUN |
-| Native round-trip | NOT_RUN |
-| Official NIST ACVP/KAT vectors | NOT_RUN |
+| Native C compilation | Initial attempt FAILED at the existing ML-KEM-768 target because C90 treated upstream ULL constants as errors; both adapter targets changed to C99; rerun pending |
+| Native round-trip | NOT_RUN; CTest self-test added for the ML-KEM-1024 shim |
+| Python ctypes round-trip | Added to the pinned native build script; rerun pending |\n| Official NIST ACVP/KAT vectors | NOT_RUN |
 | Malformed ciphertext and key tests against native library | NOT_RUN |
 | x86_64 / ARM64 constant-time review | NOT_RUN |
 | iOS target-device runtime | NOT_RUN |

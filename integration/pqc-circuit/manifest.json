@@ -75,7 +75,7 @@
       "id": "mlkem-native",
       "standard": "FIPS203",
       "kind": "KEM",
-      "state": "CANDIDATE_BUILD_AND_ACVP_NOT_RUN",
+      "state": "CANDIDATE_NATIVE_ADAPTER_BUILD_RETRY_PENDING",
       "production_eligible": false,
       "parameter_set": "ML-KEM-768"
     },
@@ -139,7 +139,7 @@
       "keypair_coins_bytes": 64,
       "encapsulation_coins_bytes": 32,
       "native_library_env": "GATEONE_MLKEM1024_LIBRARY",
-      "state": "CANDIDATE_BUILD_AND_ACVP_NOT_RUN",
+      "state": "CANDIDATE_NATIVE_ADAPTER_BUILD_RETRY_PENDING",
       "runtime_enabled": false,
       "production_eligible": false,
       "downgrade_to_mlkem768": false

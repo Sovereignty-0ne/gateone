@@ -18,8 +18,18 @@ done
 make -C "$MLKEM" lib
 make -C "$MLKEM" test
 
+if ! command -v cmake >/dev/null 2>&1; then
+  printf '%s\n' "CMake is required to build the GateOne ML-KEM native adapters." >&2
+  exit 2
+fi
+BUILD_ROOT="${BUILD_ROOT:-$ROOT/build/pqc-native}"
+cmake -S "$ROOT/src/gateone/enclave/native" -B "$BUILD_ROOT/mlkem768" -DMLKEM_NATIVE_ROOT="$MLKEM"
+cmake --build "$BUILD_ROOT/mlkem768" --parallel
+cmake -S "$ROOT/src/gateone/enclave/native1024" -B "$BUILD_ROOT/mlkem1024" -DMLKEM_NATIVE_ROOT="$MLKEM"
+cmake --build "$BUILD_ROOT/mlkem1024" --parallel
+
 make -C "$MLDSA" lib
 make -C "$MLDSA" test
 
-printf '%s\n' "PQC source build and upstream tests completed."
+printf '%s\n' "PQC source build, both ML-KEM native shims, and upstream tests completed."
 printf '%s\n' "Runtime activation remains a separate owner-approved gate."

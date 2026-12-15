@@ -38,10 +38,10 @@ jobs:
           pip install -c constraints/py312.txt -e ".[dev]"
 
       - name: Run tests
-        run: pytest --tb=short -q
+        run: pytest --tb=short -rs -q
 
       - name: Run tests with coverage
-        run: pytest --cov=sia --cov-report=term-missing -q
+        run: pytest --cov=sia --cov-report=term-missing -rs -q
 
   dependency-hardening:
     runs-on: ubuntu-latest

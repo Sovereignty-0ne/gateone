@@ -75,10 +75,10 @@ jobs:
               sys.exit("PQC conformance gate failed: require executed tests and zero skips/failures/errors")
           PY
       - name: Run tests
-        run: pytest --tb=short -q
+        run: pytest --tb=short -rs -q
 
       - name: Run tests with coverage
-        run: pytest --cov=sia --cov-report=term-missing -q
+        run: pytest --cov=sia --cov-report=term-missing -rs -q
 
   dependency-hardening:
     runs-on: ubuntu-latest

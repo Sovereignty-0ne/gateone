@@ -145,7 +145,7 @@ def test_gateone_emits_signed_scar_evidence_after_quarantine_decision(tmp_path):
     root = RootOfTrust(SoftwareTrustBackend(b"\x01" * 32))
     ledger = SCARLedger(identity_id="human-1", root_of_trust=root)
     authority = GateOneAuthority(
-        attestation_verifier=AttestationVerifier(),
+        attestation_verifier=AttestationVerifier(pqc_verifier=_UnavailablePQCVerifier()),
         policy=AuthorityPolicy(),
         evidence_recorder=SCARGateOneEvidenceRecorder(ledger),
         resource_acl=ResourceCompartmentACL(

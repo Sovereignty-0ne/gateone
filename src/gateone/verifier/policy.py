@@ -29,6 +29,17 @@ class AuthorityPolicy:
         """Return a deterministic fail-closed authority decision."""
         if verification.pqc.verified and verification.tpm.verified:
             return AuthorityDecision(AuthorityOutcome.ALLOW, "ATTESTATION_VERIFIED", "Attestation verified.")
-        if not verification.pqc.available or not verification.tpm.available:
+        # Quarantine only when a required verifier is genuinely unavailable.
+        # NOT_ATTEMPTED is not an availability failure: an earlier validation or
+        # cryptographic rejection must remain a DENY, not be mislabeled quarantine.
+        unavailable = {
+            "PQC_BACKEND_UNAVAILABLE",
+            "TPM_VERIFIER_UNAVAILABLE",
+        }
+        if (
+            verification.reason_code in unavailable
+            or verification.pqc.reason_code in unavailable
+            or verification.tpm.reason_code in unavailable
+        ):
             return AuthorityDecision(AuthorityOutcome.QUARANTINE, verification.reason_code, verification.reason)
         return AuthorityDecision(AuthorityOutcome.DENY, verification.reason_code, verification.reason)

@@ -40,3 +40,6 @@ jobs:
 
       - name: Run Node.js tests
         run: npm test
+
+      - name: Run ESLint security and correctness checks
+        run: npm run lint

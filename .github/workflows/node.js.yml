@@ -37,3 +37,6 @@ jobs:
 
       - name: Run the declared Node.js test suite
         run: npm test
+
+      - name: Run ESLint security and correctness checks
+        run: npm run lint

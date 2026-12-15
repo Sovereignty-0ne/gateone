@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+
+import pytest
 from datetime import datetime, timedelta, timezone
 
 from gateone.enclave.tpm_attestation import TPMQuote, TPMQuoteVerifier, TPMVerification
@@ -91,14 +93,37 @@ def test_envelope_rejects_stale_attestation_before_crypto_or_hardware_verificati
     assert verification.pqc.reason_code == "PQC_NOT_ATTEMPTED"
 
 
+class _UnavailablePQCVerifier:
+    def verify(self, **_kwargs):
+        return PQCVerification(
+            verified=False,
+            available=False,
+            reason_code="PQC_BACKEND_UNAVAILABLE",
+            reason="ML-DSA-87 backend is not installed.",
+        )
+
+
 def test_unavailable_pqc_backend_produces_quarantine_not_allow():
-    verification = AttestationVerifier().verify(_envelope(), expected_nonce="challenge")
+    verification = AttestationVerifier(
+        pqc_verifier=_UnavailablePQCVerifier()
+    ).verify(_envelope(), expected_nonce="challenge")
     decision = AuthorityPolicy().decide(verification)
 
     assert verification.pqc.verified is False
     assert verification.pqc.available is False
     assert decision.outcome is AuthorityOutcome.QUARANTINE
     assert decision.reason_code == "PQC_BACKEND_UNAVAILABLE"
+
+
+def test_malformed_public_key_with_available_backend_is_verification_error_not_unavailable():
+    pytest.importorskip("oqs", reason="ML-DSA-87 backend unavailable")
+    verification = AttestationVerifier().verify(_envelope(), expected_nonce="challenge")
+    decision = AuthorityPolicy().decide(verification)
+
+    assert verification.pqc.verified is False
+    assert verification.pqc.available is True
+    assert verification.pqc.reason_code == "PQC_VERIFICATION_ERROR"
+    assert decision.outcome is AuthorityOutcome.DENY
 
 
 def test_policy_allows_only_when_pqc_and_tpm_are_both_verified():

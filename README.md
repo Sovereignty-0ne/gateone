@@ -1,4 +1,4 @@
-[![Conformance Checks](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml) [![GateOne Container Smoke](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml) [![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=cross-spawn&package-manager=npm_and_yarn&previous-version=7.0.6&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
+[![Conformance Checks](https://github.com/Sovereignty-0ne/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/Sovereignty-0ne/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/Sovereignty-0ne/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/Sovereignty-0ne/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/node.js.yml) [![GateOne Container Smoke](https://github.com/Sovereignty-0ne/gateone/actions/workflows/container-smoke.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/container-smoke.yml) [![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=cross-spawn&package-manager=npm_and_yarn&previous-version=7.0.6&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
 # GateOne 
 
 @claude @codex @copilot @grok
@@ -82,7 +82,7 @@ python -m pip install -e '.[dev]'
 pytest
 ```
 
-Note: `npm run lint` currently requires an `eslint.config.*` file for ESLint v9.
+`npm run lint` uses the repository's ESLint 9 flat configuration and security-focused correctness rules.
 
 ## Start Here
 
@@ -359,3 +359,12 @@ Other flags: --base-url to check a staging build, --dir to point at a different 
 Certificates on macOS
 
 Framework Python builds on macOS ship without a usable CA bundle, which makes every fetch fail with CERTIFICATE_VERIFY_FAILED. The script detects an empty trust store and falls back to certifi when it is installed; if it is not, run pip install certifi (or the Install Certificates.command bundled with python.org builds).
+
+
+## ML-DSA runtime verification boundary
+
+Schema conformance for ML-DSA identifiers is not a cryptographic signature test. The runtime conformance path is the `Genesis ML-DSA Runtime Integration` workflow, which installs the `[pqc]` extra, performs an actual ML-DSA-87 key-generation/sign/verify probe, and runs the GateOne authorization and Genesis integration tests.
+
+The earlier `Python Tests` workflow installed only `[dev]`; tests using `pytest.importorskip("oqs")` could therefore be skipped. The remediation branch removes those silent skips, installs `[dev,pqc]`, runs an explicit ML-DSA-87 probe, and requires the critical PQC test group to report zero skips. Do not treat the earlier Python Tests green as proof of ML-DSA runtime conformance.
+
+See [CI Evidence](docs/CI_EVIDENCE.md) for the exact run and test status.

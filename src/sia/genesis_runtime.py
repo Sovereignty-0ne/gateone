@@ -80,6 +80,7 @@ class LocalGenesisGateRuntime:
         receipt = issue_gate_authorization_receipt(
             result.authorization,
             task_id=result.envelope_id,
+            task_digest="blake3-512:" + str(envelope.get("digest", "")),
             actor_id=str(envelope.get("actor", "")),
             scopes=tuple(constraints.get("scope", ())),
             signer=signer,

@@ -17,7 +17,7 @@ from uuid import uuid4
 from blake3 import blake3
 from gateone.verifier.pqc import MLDSA87Verifier
 
-RECEIPT_SCHEMA = "sovereignty.gate.authorization.v1"
+RECEIPT_SCHEMA = "sovereignty.gate.authorization.v2"
 HASH_ALGORITHM = "BLAKE3-512"
 SIGNATURE_ALGORITHM = "ML-DSA-87"
 _HEX_512 = re.compile(r"^[0-9a-f]{128}$")
@@ -36,6 +36,7 @@ class GateAuthorizationReceipt:
     issuer: str
     audiences: tuple[str, ...]
     task_id: str
+    task_digest: str
     authorization_id: str
     allowed: bool
     actor_id: str
@@ -69,6 +70,7 @@ def issue_gate_authorization_receipt(
     decision: Any,
     *,
     task_id: str,
+    task_digest: str,
     actor_id: str,
     scopes: tuple[str, ...] | list[str],
     signer: Signer | None,
@@ -87,6 +89,12 @@ def issue_gate_authorization_receipt(
     evidence_sequence = getattr(decision, "evidence_sequence", None)
     if not all(isinstance(v, str) and v.strip() for v in (task_id, actor_id, capability_id, policy_hash)):
         raise AuthorizationReceiptError("task, actor, capability, and policy bindings are required")
+    if (
+        not isinstance(task_digest, str)
+        or not task_digest.startswith("blake3-512:")
+        or not _HEX_512.fullmatch(task_digest[len("blake3-512:"):])
+    ):
+        raise AuthorizationReceiptError("exact Genesis BLAKE3-512 task digest is required")
     if not isinstance(scopes, (tuple, list)) or not scopes or not all(
         isinstance(scope, str) and scope.strip() for scope in scopes
     ):
@@ -107,6 +115,7 @@ def issue_gate_authorization_receipt(
         "issuer": "gateone",
         "audiences": list(audiences),
         "task_id": task_id,
+        "task_digest": task_digest,
         "authorization_id": authorization_id or f"gate-auth-{uuid4()}",
         "allowed": True,
         "actor_id": actor_id,
@@ -136,6 +145,7 @@ def verify_gate_authorization_receipt(
     *,
     public_key_b64: str,
     expected_task_id: str,
+    expected_task_digest: str,
     expected_audience: str,
     now: datetime | None = None,
     max_clock_skew_seconds: int = 30,
@@ -144,7 +154,7 @@ def verify_gate_authorization_receipt(
     try:
         required = {
             "schema_version", "hash_algorithm", "signature_algorithm", "issuer",
-            "audiences", "task_id", "authorization_id", "allowed", "actor_id",
+            "audiences", "task_id", "task_digest", "authorization_id", "allowed", "actor_id",
             "capability_id", "scopes", "policy_hash", "evidence_sequence",
             "issued_at", "expires_at", "digest", "signature_b64",
         }
@@ -156,7 +166,14 @@ def verify_gate_authorization_receipt(
             return False
         if receipt["issuer"] != "gateone" or receipt["allowed"] is not True:
             return False
-        if receipt["task_id"] != expected_task_id or expected_audience not in receipt["audiences"]:
+        if (
+            receipt["task_id"] != expected_task_id
+            or receipt["task_digest"] != expected_task_digest
+            or not isinstance(expected_task_digest, str)
+            or not expected_task_digest.startswith("blake3-512:")
+            or not _HEX_512.fullmatch(expected_task_digest[len("blake3-512:"):])
+            or expected_audience not in receipt["audiences"]
+        ):
             return False
         if not all(isinstance(receipt[key], str) and receipt[key].strip() for key in (
             "authorization_id", "actor_id", "capability_id", "policy_hash", "issued_at", "expires_at", "signature_b64"

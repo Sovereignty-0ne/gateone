@@ -32,16 +32,38 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install dependencies
+      - name: Install dependencies including the required PQC test backend
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints/py312.txt -e ".[dev]"
+          pip install -c constraints/py312.txt -e ".[dev,pqc]"
+
+      - name: Provision and verify ML-DSA-87 backend
+        env:
+          PYOQS_VERSION: "0.16.0"
+        run: |
+          python - <<'PY'
+          import oqs
+
+          algorithm = "ML-DSA-87"
+          enabled = oqs.get_enabled_sig_mechanisms()
+          if algorithm not in enabled:
+              raise SystemExit(f"ML_DSA_87_BACKEND=FAIL; enabled algorithms do not include {algorithm}")
+
+          message = b"GateOne CI ML-DSA-87 backend self-test"
+          with oqs.Signature(algorithm) as signer:
+              public_key = signer.generate_keypair()
+              signature = signer.sign(message)
+              if not signer.verify(message, signature, public_key):
+                  raise SystemExit("ML_DSA_87_BACKEND=FAIL; signature verification failed")
+
+          print("ML_DSA_87_BACKEND=PASS")
+          PY
 
       - name: Run tests
-        run: pytest --tb=short -q
+        run: pytest --tb=short -rs -q
 
       - name: Run tests with coverage
-        run: pytest --cov=sia --cov-report=term-missing -q
+        run: pytest --cov=sia --cov-report=term-missing -rs -q
 
   dependency-hardening:
     runs-on: ubuntu-latest

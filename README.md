@@ -82,7 +82,7 @@ python -m pip install -e '.[dev]'
 pytest
 ```
 
-Note: `npm run lint` currently requires an `eslint.config.*` file for ESLint v9.
+`npm run lint` uses the repository's ESLint 9 flat configuration and security-focused correctness rules.
 
 ## Start Here
 

@@ -55,9 +55,9 @@
   "repository": "Sovereignty-0ne/gateone",
   "schema": "Sovereignty-AI-Gate-SBOM-v1",
   "verification": {
-    "constraints/py312.txt.sha256": "592193e6fce9560b3d4ccee3ed40ad48391227eb7d6f757d220335f35e9cec27",
-    "package-lock.json.sha256": "8065d9ec4fa4d4e375ea5188c8dbc373ea84de8a95dc875d63584baf83e17389",
-    "package.json.sha256": "22481ca10fff2af29734af175fd1f913f9db7211b7c6143fc8b1df6ddc050d90",
-    "pyproject.toml.sha256": "7f3448501602c5e9914a5ee73dde0e683be088eb3cc1e842d633618af6c693ec"
+    "constraints/py312.txt.blake3": "63d633aa3842e7d49805aea976e9cbaab0c296e3f146eeceb02cae0c7e3749cf",
+    "package-lock.json.blake3": "330f35452c7609e0b0d3c9e10de007ecdd991e9daa679e2cd72c5fa2f827417e",
+    "package.json.blake3": "65874098a1cca70f0c4e9d10207256861e1a90f2ab5992a1bb5f79d24072e6ee",
+    "pyproject.toml.blake3": "da43cf92ece58ad753febb98caeaf6b80b1ab4985665d6a6f92405d33d949d82"
   }
 }

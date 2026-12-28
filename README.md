@@ -1,4 +1,4 @@
-[![Conformance Checks](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml) [![GateOne Container Smoke](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml) [![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=cross-spawn&package-manager=npm_and_yarn&previous-version=7.0.6&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
+[![Conformance Checks](https://github.com/Sovereignty-0ne/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/Sovereignty-0ne/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/Sovereignty-0ne/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/Sovereignty-0ne/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/node.js.yml) [![GateOne Container Smoke](https://github.com/Sovereignty-0ne/gateone/actions/workflows/container-smoke.yml/badge.svg)](https://github.com/Sovereignty-0ne/gateone/actions/workflows/container-smoke.yml) [![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=cross-spawn&package-manager=npm_and_yarn&previous-version=7.0.6&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
 # GateOne 
 
 @claude @codex @copilot @grok
@@ -82,7 +82,7 @@ python -m pip install -e '.[dev]'
 pytest
 ```
 
-Note: `npm run lint` currently requires an `eslint.config.*` file for ESLint v9.
+`npm run lint` uses the repository's ESLint 9 flat configuration and security-focused correctness rules.
 
 ## Start Here
 

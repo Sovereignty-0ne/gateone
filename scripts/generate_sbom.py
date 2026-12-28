@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+from blake3 import blake3
 import tomllib
 from pathlib import Path
 
@@ -15,8 +15,8 @@ PACKAGE_LOCK = ROOT / "package-lock.json"
 CONSTRAINTS = ROOT / "constraints" / "py312.txt"
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _blake3(path: Path) -> str:
+    return blake3(path.read_bytes()).hexdigest()
 
 
 def _python_components() -> list[dict[str, str]]:
@@ -72,10 +72,10 @@ def build_sbom() -> dict[str, object]:
         "repository": "Sovereignty-0ne/gateone",
         "components": components,
         "verification": {
-            "pyproject.toml.sha256": _sha256(PYPROJECT),
-            "constraints/py312.txt.sha256": _sha256(CONSTRAINTS),
-            "package.json.sha256": _sha256(PACKAGE_JSON),
-            "package-lock.json.sha256": _sha256(PACKAGE_LOCK),
+            "pyproject.toml.blake3": _blake3(PYPROJECT),
+            "constraints/py312.txt.blake3": _blake3(CONSTRAINTS),
+            "package.json.blake3": _blake3(PACKAGE_JSON),
+            "package-lock.json.blake3": _blake3(PACKAGE_LOCK),
         },
     }
 

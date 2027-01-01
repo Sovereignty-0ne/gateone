@@ -1,4 +1,4 @@
-[![Conformance Checks](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml)
+[![Conformance Checks](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/conformance.yml) [![Python Tests](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/pytests.yml) [![Dashboard Lint](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/dashboard-lint.yml) [![Node.js CI](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/node.js.yml) [![GateOne Container Smoke](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/container-smoke.yml) [![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=cross-spawn&package-manager=npm_and_yarn&previous-version=7.0.6&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores) [![SCAR ML-DSA-87 Dual-Signature Conformance](https://github.com/AppelJr/gateone/actions/workflows/scar-pqc-conformance.yml/badge.svg)](https://github.com/AppelJr/gateone/actions/workflows/scar-pqc-conformance.yml)
 # GateOne 
 
 @claude @codex @copilot @grok
@@ -359,3 +359,52 @@ Other flags: --base-url to check a staging build, --dir to point at a different 
 Certificates on macOS
 
 Framework Python builds on macOS ship without a usable CA bundle, which makes every fetch fail with CERTIFICATE_VERIFY_FAILED. The script detects an empty trust store and falls back to certifi when it is installed; if it is not, run pip install certifi (or the Install Certificates.command bundled with python.org builds).
+
+
+## Device SCAR Evidence Update — 2026-12-15
+
+A December 2026 iSH recovery session recorded a device-side Ed25519 evidence chain. Captured terminal evidence includes successful OpenSSH verification of the `scar-event.json` signature for signer `Derek` under namespace `scar`, plus a tamper test that rejected a modified event. The event and attribution receipt signatures were reported verified in the recovery session. The owner reports that final-seal signature verification was also executed earlier in shell history; the supplied final-seal excerpt captures the SHA3-512 digests and final status output, but not the verifier's `Good "scar" signature` line itself.
+
+Final-seal manifest SHA3-512:
+
+```text
+2bea057829a468bd92f502bcd94bc44896c4d211ffea8caa86d27a67672c749cb0306353c278da80a501715ad5b6f4ec7e6d88a352db081ebfe1b4bcf0ce8471
+```
+
+Final-seal signature-file SHA3-512:
+
+```text
+cb85d1540363e30d1fb693a839d0b0995a054ae3abdf5166d79c962107d54633fef1e7b6c79c43f44d221f2ba002461fbda925209412fd8cee02797b0406c902
+```
+
+The recovery dump reports `operations.jsonl` as 21 valid JSON records, including the owner-requested shell-recovery event. These device-side signatures and digests establish evidence for the named artifacts only. They do **not** by themselves prove that this repository's runtime emits signed SCAR records, that a remote/Merkle anchor exists, or that the separate recovery delivery archive was completed. Preserve those distinctions in repository-specific implementation and release claims. The device recovery record also reports `commands.history` absent at its configured path and `scarlog.sh` not persisted; those remain open recovery-tooling items.
+
+
+## SCAR device-signature evidence — 2026-12-29
+
+**Correction: the owner-provided device event is signed and its Ed25519 signature was successfully verified. It must not be described as unsigned, awaiting signature, or signature-unverified.**
+
+Evidence supplied from the owner's iSH terminal:
+
+- Evidence reference: `device-scar-001` (event timestamp `2026-12-11T14:03:00Z`).
+- Signature: SSHSIG / Ed25519, namespace `scar`; detached signature file `event.json.sig`.
+- Verification: `ssh-keygen -Y verify` returned `Good "scar" signature for Derek` with key fingerprint `SHA256:SJnfIL40HIANkOq52twnHOpAkPMvfVTppFPN8hfDRq0` — **PASS**.
+- Event-byte digest: SHA-256 `5f871b11155e1c0f3240766b58960213644a63e1cdd99490f0ab5a86c5af8f25`; `sha256sum -c` returned `event.json: OK` — **PASS**.
+- Bundle integrity: `bundle.sha256` verification returned OK for `event.json`, `event.json.sig`, `allowed_signers`, and `verification.txt` — **PASS**.
+
+These results establish the signature and the listed SHA-256 file-integrity checks for the supplied device evidence. They do **not** establish other properties:
+
+| Property | Evidence status |
+|---|---|
+| Device event Ed25519 signature | **SIGNED / VERIFIED — PASS** |
+| Event and bundle SHA-256 integrity checks | **PASS** |
+| Provider token/billing measurement | **PENDING_MEASUREMENT** (event payload) |
+| Persistent SCAR ledger append/read-back | **NOT_ESTABLISHED** |
+| BLAKE3 event hash / chain finalization | **NOT_ESTABLISHED** |
+| Merkle inclusion proof | **NOT_ESTABLISHED** |
+| ML-DSA-87 signature on this SCAR event | **NOT_ESTABLISHED** |
+| ML-DSA-87 + Ed25519 dual-signature on this SCAR event | **NOT_ESTABLISHED** |
+
+Do not transfer the Ed25519 PASS to ledger persistence, BLAKE3, Merkle, ML-DSA-87, or ULPA accounting. Conversely, do not downgrade this verified Ed25519 signature to `UNSIGNED` because those separate controls remain open. GateOne task-authorization ML-DSA-87 evidence is a distinct artifact and is not proof of ML-DSA-87 signing of this SCAR event.
+
+Provenance note: this status records the owner's supplied terminal transcript; it is not a claim that this repository independently re-ran verification or that the event has been appended to a repository ledger. Preserve the original event bytes and signature unchanged.
